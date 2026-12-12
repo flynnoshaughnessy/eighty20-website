@@ -21,9 +21,9 @@ export const site = {
    * `lead` renders in ink/white, `accent` in purple, `trail` in ink/white.
    */
   wordmark: { lead: "Eighty", accent: "20", trail: " Works" },
-  tagline: "Find the 20% that drives 80% of your growth.",
+  tagline: "More clients. Less admin. Same team.",
   description:
-    "Marketing, workflow automation, and AI for law firms, chiropractors, and dental practices.",
+    "Workflow automation and AI for law firms, chiropractors, and dental practices. We find the few changes that matter most and build them.",
 
   domain: "eighty20works.com",
   url: "https://eighty20works.com",

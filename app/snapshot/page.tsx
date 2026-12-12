@@ -6,7 +6,7 @@ import { Questionnaire } from "@/components/snapshot/Questionnaire";
 
 export const metadata: Metadata = {
   title: "Free 80/20 Snapshot",
-  description: `Answer 5 quick questions and get the top 3 growth and automation opportunities for your practice, free from ${site.name}.`,
+  description: `Answer 5 quick questions and get the top 3 ways your practice can save time and win more clients, free from ${site.name}.`,
 };
 
 function Loading() {

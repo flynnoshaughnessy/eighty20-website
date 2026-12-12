@@ -37,7 +37,7 @@ export const catalog: Record<Practice, Catalog> = {
       integrates: ["pms", "crm"],
     },
     foundations: {
-      title: "Put your marketing foundations in place",
+      title: "Know where your clients come from",
       why: "A simple CRM, a complete Google Business Profile, and basic lead tracking let you see where clients come from before you spend another dollar.",
       impact: "Quick win",
     },
@@ -117,7 +117,7 @@ export const catalog: Record<Practice, Catalog> = {
       integrates: ["pms"],
     },
     foundations: {
-      title: "Put your marketing foundations in place",
+      title: "Know where your patients come from",
       why: "A simple CRM, a complete Google Business Profile, and basic tracking show you where patients come from before you spend more on ads.",
       impact: "Quick win",
     },
@@ -191,8 +191,8 @@ export const catalog: Record<Practice, Catalog> = {
       integrates: ["pms", "comms"],
     },
     foundations: {
-      title: "Put your marketing foundations in place",
-      why: "A simple CRM, a complete Google Business Profile, and basic call and form tracking show you which marketing actually fills chairs.",
+      title: "See what actually fills your chairs",
+      why: "A simple CRM, a complete Google Business Profile, and basic call and form tracking show you which channels actually bring in new patients.",
       impact: "Quick win",
     },
     recall: {

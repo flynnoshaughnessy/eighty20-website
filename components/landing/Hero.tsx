@@ -7,8 +7,23 @@ import { ButtonLink } from "@/components/ButtonLink";
 import { CalendlyButton } from "@/components/CalendlyButton";
 import { HeroSlashes } from "@/components/HeroSlashes";
 
-/** Splits the headline so the accent words get the purple slash underline. */
+/** Renders each line of the headline (split on "\n") on its own row. */
 function Headline({ text, accent }: { text: string; accent: string }) {
+  const lines = text.split("\n");
+  return (
+    <>
+      {lines.map((line, i) => (
+        <span key={i} className={lines.length > 1 ? "block" : undefined}>
+          <HeadlineLine text={line} accent={accent} />
+          {i < lines.length - 1 ? " " : null}
+        </span>
+      ))}
+    </>
+  );
+}
+
+/** Splits a headline line so the accent words get the purple slash underline. */
+function HeadlineLine({ text, accent }: { text: string; accent: string }) {
   const i = accent ? text.indexOf(accent) : -1;
   if (i < 0) return <>{text}</>;
   return (

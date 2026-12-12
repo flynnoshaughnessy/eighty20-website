@@ -21,7 +21,7 @@ const display = Inter_Tight({
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `${site.name} | Marketing, automation & AI for practices`,
+    default: `${site.name} | Automation & AI for independent practices`,
     template: `%s | ${site.name}`,
   },
   description: site.description,
