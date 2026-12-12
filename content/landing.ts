@@ -14,12 +14,13 @@ export const landing = {
   },
 
   hero: {
-    eyebrow: "Marketing · Automation · AI",
-    headline: "Find the 20% that drives 80% of your growth.",
+    eyebrow: "Automation · AI · Operations",
+    /** "\n" starts a new line in the headline. */
+    headline: "More clients.\nLess admin.\nSame team.",
     /** Words in the headline that get the purple slash underline. */
-    headlineAccent: "20%",
+    headlineAccent: "Same team.",
     subhead:
-      "Marketing, automation, and AI for law firms, chiropractors, and dental practices.",
+      "We find the few changes that matter most, from how leads get answered to how appointments get booked, and build the systems that make them stick.",
     primaryCta: "Get your free 80/20 snapshot",
     primaryHelper: "5 questions · 2 minutes · instant results",
     secondaryCta: "Book a 30-min discovery call",
@@ -71,7 +72,7 @@ export const landing = {
       {
         number: "01",
         title: "Audit",
-        body: "We map how new business finds you, how work flows through your team, and where time and revenue leak out.",
+        body: "We map how new clients reach you, how work flows through your team, and where time and revenue leak out.",
       },
       {
         number: "02",
@@ -81,7 +82,7 @@ export const landing = {
       {
         number: "03",
         title: "Build",
-        body: "We implement it: marketing, automations, AI assistants, and website rebuilds, connected to the tools you already use.",
+        body: "We implement it: automations, AI assistants, faster follow-up, and website rebuilds, connected to the tools you already use.",
       },
     ],
     cta: "Start with a free snapshot",
@@ -96,8 +97,8 @@ export const landing = {
         body: "The same methods used to run global operations, sized for independent practices.",
       },
       {
-        title: "11+ years in marketing technology",
-        body: "Building marketing technology and workflow automation at global scale.",
+        title: "11+ years building customer technology",
+        body: "Designing workflow automation and the systems behind customer journeys at global scale.",
       },
       {
         title: "Lean, SAFe, and Scrum certified",
