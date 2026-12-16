@@ -1401,3 +1401,8 @@ main>.closing:after{background-size:34% auto}
 
 /* Cascade block 26 */
 #about .photo{cursor:default}
+
+/* Mobile hero mark: full-bleed canvas, symbol centred in the viewport so the particle field is symmetric.
+   The canvas draws the mark centred at x=370 of 700, so shift left by (370/700 - 50%) of the width. */
+@media(max-width:720px){.hero canvas{width:100vw;right:auto;margin:10px 0 0 calc((100% - 100vw)/2 - 2.857vw)}
+}

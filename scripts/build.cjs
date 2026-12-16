@@ -9,6 +9,13 @@ for(const file of files){
  if(file==='site.css'){
  const mask=fs.readFileSync('src/assets/portrait-mask.png').toString('base64')
  fs.writeFileSync(output,fs.readFileSync(source,'utf8').replaceAll('assets/portrait-mask.png','data:image/png;base64,'+mask))
+ }else if(file==='index.html'){
+ // Link previews need an absolute image URL. SITE_URL (production domain) wins, then Netlify's deploy URL.
+ const base=(process.env.SITE_URL||process.env.DEPLOY_PRIME_URL||process.env.URL||'').replace(/\/$/,'')
+ const img=base+'/assets/social-card.png'
+ const tags=[`<meta property="og:image" content="${img}">`,'<meta property="og:image:width" content="1200">','<meta property="og:image:height" content="630">','<meta property="og:image:alt" content="EVX Advisory logo">',`<meta name="twitter:image" content="${img}">`]
+ if(process.env.SITE_URL)tags.push(`<link rel="canonical" href="${base}/">`,`<meta property="og:url" content="${base}/">`)
+ fs.writeFileSync(output,fs.readFileSync(source,'utf8').replace('<!--social-image-->',tags.join('\n')))
  }else fs.copyFileSync(source,output)
 }
 console.log('Built '+files.length+' files in dist/')
