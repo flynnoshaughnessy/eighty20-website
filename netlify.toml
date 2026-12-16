@@ -1,23 +1,14 @@
-# Netlify build settings. Netlify detects Next.js and applies its Next.js
-# adapter automatically, so no plugin needs to be listed here.
 [build]
-  command = "npm run build"
-  publish = ".next"
-
-[build.environment]
-  # Next.js 16 needs Node 20.9+; this matches the version the site was built and tested on.
-  NODE_VERSION = "24"
+  command = "node scripts/build.cjs"
+  publish = "dist"
 
 [[headers]]
   for = "/*"
   [headers.values]
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
-    X-Frame-Options = "DENY"
-    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    X-Frame-Options = "SAMEORIGIN"
 
-# Portrait and background artwork. File names change with the artwork, so a long cache is safe
-# only if a replaced file gets a new name; one week keeps updates reasonably quick.
 [[headers]]
   for = "/assets/*"
   [headers.values]
