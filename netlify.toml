@@ -2,6 +2,12 @@
   command = "node scripts/build.cjs"
   publish = "dist"
 
+[build.environment]
+  NODE_VERSION = "22"
+  # The Netlify project was set up for the old Next.js site and still installs the
+  # Next.js plugin automatically. This static site has no Next.js output, so skip it.
+  NETLIFY_NEXT_PLUGIN_SKIP = "true"
+
 [[headers]]
   for = "/*"
   [headers.values]
