@@ -61,3 +61,7 @@ new MutationObserver(syncHero).observe(overlay,{attributes:true,attributeFilter:
 document.addEventListener('visibilitychange',syncHero);
 reduce.addEventListener('change',syncHero);
 syncHero();
+
+// Mobile: hide the header snapshot button while the hero's own snapshot button is on screen.
+const heroCta=document.querySelector('.hero .cta')
+if(heroCta&&'IntersectionObserver' in window)new IntersectionObserver(([e])=>document.documentElement.classList.toggle('heroCta',e.isIntersecting),{rootMargin:'-60px 0px 0px 0px'}).observe(heroCta)

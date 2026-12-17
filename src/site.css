@@ -1402,7 +1402,20 @@ main>.closing:after{background-size:34% auto}
 /* Cascade block 26 */
 #about .photo{cursor:default}
 
-/* Mobile hero mark: full-bleed canvas, symbol centred in the viewport so the particle field is symmetric.
-   The canvas draws the mark centred at x=370 of 700, so shift left by (370/700 - 50%) of the width. */
-@media(max-width:720px){.hero canvas{width:100vw;right:auto;margin:10px 0 0 calc((100% - 100vw)/2 - 2.857vw)}
+/* Mobile hero: the particle mark sits behind the headline as a soft watermark, centred on the viewport.
+   The canvas draws the mark centred at x=370 of 700 (52.86%), hence the -52.86% shift. */
+@media(max-width:720px){.hero{overflow:clip;margin:0 -7vw;padding:50px 7vw 56px}
+.hero>div{position:relative}
+.hero canvas{position:absolute;width:150vw;left:50%;top:50%;right:auto;margin:0;transform:translate(-52.86%,-50%);opacity:.2;z-index:0}
+/* One snapshot button at a time: the header button appears once the hero button scrolls away. */
+#glass .getSnapshot{transition:opacity .25s,visibility .25s}
+.heroCta #glass .getSnapshot{opacity:0;visibility:hidden}
+/* What we do: stack capability over benefit so the arrow leads the benefit line. */
+.pairs>div{grid-template-columns:1fr;gap:3px;padding:14px 0}
+.pairs dd{grid-template-columns:auto 1fr;gap:8px;align-items:baseline}
+.pairs dd:before{font-size:16px;line-height:1}
 }
+@media(max-width:720px) and (prefers-reduced-motion:reduce){#glass .getSnapshot{transition:none}
+}
+/* Plain arrows: the up-right arrow renders as an emoji on iOS. */
+.moreLink:hover span,.bookNav:hover span{transform:translateX(3px)}
