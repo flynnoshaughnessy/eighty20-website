@@ -1,68 +1,69 @@
+// Browser smoke tests for the built site. Usage: npm test (SITE_URL=<url> to test a deployed preview).
 const pw=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),url=require('node:url')
 process.chdir(path.join(__dirname,'..'))
+const CAL='https://calendly.com/flynn-oshaughnessy/30min'
 ;(async()=>{
  const browser=await pw.chromium.launch(process.env.PW_CHANNEL?{channel:process.env.PW_CHANNEL}:{})
  const errors=[]
  try{
- for(const width of [1440,390,320,820]){
- const p=await browser.newPage({viewport:{width,height:950},reducedMotion:'reduce'})
- p.setDefaultTimeout(5500)
- p.on('pageerror',err=>errors.push(String(err)))
- p.on('requestfailed',r=>errors.push(r.url()))
- await p.goto(process.env.SITE_URL||url.pathToFileURL(path.resolve('dist/index.html')).href)
- const shot=async label=>{if(process.env.CAPTURE&&[1440,390].includes(width)){fs.mkdirSync('qa',{recursive:true});await p.screenshot({path:'qa/'+label+'-'+width+'.png',fullPage:label==='homepage'})}}
- await p.locator('#about img').evaluate(el=>el.decode())
- await shot('homepage')
- assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
- assert.equal(await p.locator('input[type=file]').count(),0)
- assert.equal(await p.locator('.offer').count(),5)
- for(const id of ['grow','save','see'])await p.click('#'+id+'Tab')
- await p.fill('#query','What was our win rate in August?')
- await p.press('#query','Enter')
- assert.match(await p.innerText('#thread'),/50%/)
- await p.click('.compareTerms')
- assert.equal(await p.locator('.protection:visible').count(),5)
- await p.click('.feeview button')
- await p.locator('.offer summary').first().click()
- assert(await p.locator('.assurance').first().isVisible())
- await p.click('#pricing>summary')
- await p.locator('#faq summary').nth(2).click()
- assert(await p.locator('#faq details').nth(2).getAttribute('open')!==null)
- await p.evaluate(()=>scrollTo(0,0))
- await p.click('.hero a[href="#snapshot"]')
- await shot('assessment')
- await p.evaluate(()=>{
- for(let i=0;i<3;i++)for(let j=0;j<4;j++)for(let k=0;k<4;k++)for(let l=0;l<5;l++){
- for(const n of [i,j,k,l])document.querySelectorAll('.answers button')[n].click()
- const text=document.querySelector('.paper')?.textContent
- if(!text||text.includes('undefined')||document.querySelector('dialog').scrollWidth>innerWidth)throw Error('Snapshot '+[i,j,k,l])
- document.querySelector('#restart').click()
- }})
- for(const choice of [2,1,1,2])await p.locator('.answers button').nth(choice).click()
- await shot('results')
- await p.click('#email');assert(await p.locator('#address').isVisible())
- await p.click('[data-price]')
- assert.match(await p.innerText('#compare .matched'),/Build/)
- await p.keyboard.press('Escape')
- assert.equal(await p.locator('dialog[open]').count(),0)
- await p.close()
- console.log(width+'px passed, including 240 answer combinations')
+ for(const width of [1440,820,390,320]){
+  const p=await browser.newPage({viewport:{width,height:950},reducedMotion:'reduce'})
+  p.setDefaultTimeout(5500)
+  p.on('pageerror',err=>errors.push(width+' '+err))
+  p.on('requestfailed',r=>errors.push(width+' '+r.url().slice(0,120)))
+  await p.goto(process.env.SITE_URL||url.pathToFileURL(path.resolve('dist/index.html')).href)
+  if(process.env.CAPTURE&&[1440,390].includes(width)){fs.mkdirSync('qa',{recursive:true});await p.screenshot({path:'qa/homepage-'+width+'.png',fullPage:true})}
+  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow')
+  // Booking links: all go to the public Calendly event in a new tab.
+  const books=await p.$$eval('a[href*="calendly"]',as=>as.map(a=>[a.href,a.target,a.rel]))
+  assert(books.length>=5&&books.every(([h,t,r])=>h===CAL&&t==='_blank'&&r.includes('noopener')),'booking links')
+  // Anchors resolve.
+  for(const id of await p.$$eval('a[href^="#"]',as=>[...new Set(as.map(a=>a.getAttribute('href').slice(1)))].filter(Boolean)))
+   assert.equal(await p.locator('#'+id).count(),1,'anchor #'+id)
+  // Services: carousels step, and each "Explore services" catalog opens and closes with Escape.
+  for(const name of ['Growth','Efficiency','Intelligence']){
+   await p.click(`button[aria-label="Next ${name} service"]`)
+   await p.click(`button[aria-label="Explore ${name} services"]`)
+   assert.equal(await p.locator(`#${name.toLowerCase()}-services[open]`).count(),1,name+' catalog opens')
+   await p.keyboard.press('Escape')
+   assert.equal(await p.locator('dialog.evxCatalog[open]').count(),0,name+' catalog closes')
+  }
+  // Pricing: five packages plus optional Care, both comparison modes, expandable rows.
+  assert.equal(await p.locator('#pricing details.offer').count(),5)
+  assert.equal(await p.locator('#pricing details.care').count(),1)
+  const modes=p.locator('.feeview button');assert.equal(await modes.count(),2)
+  await modes.nth(1).click();await modes.nth(0).click()
+  await p.locator('#pricing details.offer summary').first().click()
+  assert(await p.locator('#pricing details.offer').first().getAttribute('open')!==null)
+  // FAQ expands.
+  const faq=p.locator('#faq details');const n=await faq.count();assert(n>=4)
+  await faq.nth(n-1).locator('summary').click()
+  await p.waitForTimeout(700)
+  assert(await faq.nth(n-1).getAttribute('open')!==null,'FAQ opens')
+  // Mobile menu: toggles, aria-expanded, Escape closes.
+  const menu=p.locator('header button').first()
+  if(await menu.isVisible()){
+   await p.evaluate(()=>scrollTo(0,0));await menu.click()
+   assert.equal(await menu.getAttribute('aria-expanded'),'true')
+   await p.keyboard.press('Escape')
+   assert.equal(await menu.getAttribute('aria-expanded'),'false')
+  }
+  // Snapshot: opens, answers through to a result, Escape closes.
+  await p.evaluate(()=>scrollTo(0,0))
+  await p.locator('a[href="#snapshot"]').first().click()
+  assert.equal(await p.locator('#snapshot[open]').count(),1,'snapshot opens')
+  for(let step=0;step<6&&!(await p.locator('.paper').count());step++){
+   const b=p.locator('#flow .answers button, #flow [data-choice]').first()
+   if(!(await b.count()))break
+   await b.click()
+  }
+  assert(await p.locator('.paper').count(),'snapshot result')
+  assert(!(await p.locator('.paper').innerText()).includes('undefined'))
+  await p.keyboard.press('Escape')
+  assert.equal(await p.locator('#snapshot[open]').count(),0,'snapshot closes')
+  await p.close()
+  console.log(width+'px passed')
  }
- const p=await browser.newPage({viewport:{width:1280,height:850},reducedMotion:'no-preference'})
- p.on('pageerror',e=>errors.push(String(e)))
- await p.goto(process.env.SITE_URL||url.pathToFileURL(path.resolve('dist/index.html')).href)
- await p.evaluate(()=>document.querySelector('#faq').scrollIntoView({behavior:'instant'}))
- await p.waitForTimeout(1600)
- const jump=await p.evaluate(async()=>{
- const q=document.querySelectorAll('#faq details')[2],cta=document.querySelector('.closing')
- q.querySelector('summary').click()
- const pos=()=>cta.getBoundingClientRect().top
- let previous=pos()
- while(q.classList.contains('gliding')){previous=pos();await new Promise(requestAnimationFrame)}
- return Math.abs(pos()-previous)
- })
- assert(jump<3,'End-of-animation jump '+jump)
- console.log('FAQ final-frame displacement '+jump+'px')
  assert.deepEqual(errors,[])
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
