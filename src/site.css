@@ -1410,12 +1410,27 @@ main>.closing:after{background-size:34% auto}
 /* One snapshot button at a time: the header button appears once the hero button scrolls away. */
 #glass .getSnapshot{transition:opacity .25s,visibility .25s}
 .heroCta #glass .getSnapshot{opacity:0;visibility:hidden}
-/* What we do: stack capability over benefit so the arrow leads the benefit line. */
-.pairs>div{grid-template-columns:1fr;gap:3px;padding:14px 0}
-.pairs dd{grid-template-columns:auto 1fr;gap:8px;align-items:baseline}
-.pairs dd:before{font-size:16px;line-height:1}
+/* What we do: show only the service the example illustrates; the rest sit behind "See all services". */
+.pairs{margin:4px 0 0}
+.pairs>div:not(.featured){display:none}
+.pairs>div.featured{display:block;padding:0;border:0}
+.pairs .featured dt{font:600 12px/1.4 Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#007e94;padding:0;margin-bottom:4px}
+.pairs .featured dd{display:block;font-size:17px;color:#163848}
+.pairs .featured dd:before{content:none}
 }
 @media(max-width:720px) and (prefers-reduced-motion:reduce){#glass .getSnapshot{transition:none}
 }
-/* Plain arrows: the up-right arrow renders as an emoji on iOS. */
-.moreLink:hover span,.bookNav:hover span{transform:translateX(3px)}
+/* Booking-link arrows use U+2197 plus U+FE0E so iOS draws a text arrow, not an emoji. */
+
+/* "See all services" expander (mobile only; desktop already lists every service per tab). */
+.allServices{display:none}
+@media(max-width:720px){.allServices{display:block;border:0;margin-top:26px}
+.allServices>summary{justify-content:center;font:16px/1.5 "Franklin Gothic Book","Helvetica Neue",Arial,sans-serif;color:#06222e;width:fit-content;margin:auto;min-height:44px;padding:8px 0;gap:8px;text-decoration:underline;text-decoration-color:#76cdda;text-underline-offset:5px}
+.allServices>summary:after{content:'+';font:20px/1 Arial;color:#007e94;margin:0}
+.allServices[open]>summary:after{content:'\2212'}
+.serviceList{display:grid;gap:22px;padding:18px 0 6px}
+main #overview .serviceList h3{font-size:12px!important;font:600 12px/1.4 Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#007e94;margin:0 0 8px}
+.serviceList ul{list-style:none;margin:0;padding:0}
+.serviceList li{padding:10px 0;border-top:1px solid #cce4e8;font-size:15px;line-height:1.4;color:#395664}
+.serviceList li b{display:block;font-weight:400;font-size:17px;color:#071924}
+}
