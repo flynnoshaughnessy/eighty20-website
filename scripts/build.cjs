@@ -1,6 +1,8 @@
 const fs=require('node:fs'), path=require('node:path')
 process.chdir(path.join(__dirname,'..'))
-const files=['robots.txt','index.html','site.css',...['navigation-hero','scroll-reveals','assessment','services','faq'].map(n=>'js/'+n+'.js'),...['squares.svg','closing-left.svg','closing-right.svg','law-firm.webp','contours.webp','portrait-mask.png','blazer.webp','flynn.webp','social-card.png','evx-advisory.svg','evx-mark.svg'].map(n=>'assets/'+n)]
+const services=['website-booking','campaign-ads','call-followup','bottleneck-map','paperwork-agreement','tool-connector','ai-profit-chart','data-filters','competitor-radar']
+ .flatMap(n=>['mobile','desktop'].map(v=>'service-'+n+'-'+v+(n==='competitor-radar'?'.svg':'.webp')))
+const files=['robots.txt','index.html','site.css',...['navigation-hero','scroll-reveals','assessment','services','faq'].map(n=>'js/'+n+'.js'),...['squares.svg','closing-left.svg','closing-right.svg','law-firm.webp','contours.webp','portrait-mask.png','blazer.webp','flynn.webp','social-card.png','evx-mark.svg',...services].map(n=>'assets/'+n)]
 for(const file of files){
  const source=path.join('src',file), output=path.join('dist',file)
  if(file.endsWith('.js'))new (require('node:vm').Script)(fs.readFileSync(source,'utf8'),{filename:file})

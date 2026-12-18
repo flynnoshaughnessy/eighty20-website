@@ -2,7 +2,7 @@
 if(!('IntersectionObserver' in window))return
 const motion=matchMedia('(prefers-reduced-motion: reduce)'),section=document.querySelector('#overview')
 const marker=document.createElement('div');marker.className='contourMarker';marker.setAttribute('aria-hidden','true');section.append(marker)
-const nodes=Array.from(document.querySelectorAll('#overview>.switchrow,#overview>.pillars,#examples,#overview>#pricing,.about>.photo, .about>div>.label,.about h2,.bio li,.promise>*,.faq>div:first-child>*,.faq details,.closing>*,footer'))
+const nodes=Array.from(document.querySelectorAll('.about>.photo, .about>div>.label,.about h2,.bio li,.promise>*,#pricing>.feehead,#pricing>.waysIn,.faq>div:first-child>*,.faq details,.closing>*,footer'))
 let io
 function setup(){
  if(io)io.disconnect()
@@ -24,7 +24,7 @@ function setup(){
   if(isWave){section.classList.remove('waveWaiting');section.classList.add('waveOpening');continue}
   el.classList.remove('evWaiting')
   if(y<0||el.closest('dialog')||el.matches(':focus-within'))continue
-  el.style.setProperty('--evDelay',Math.min(order*95,285)+'ms')
+  el.style.setProperty('--evDelay',Math.min(order*65,195)+'ms')
   el.classList.add('evEntering')
   order++
  }
