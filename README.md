@@ -1,7 +1,9 @@
 # EVX Advisory website
 
 Static single-page site. Edit `src/`, build to `dist/`, and Netlify publishes `dist/` (see `netlify.toml`).
-Read `CLAUDE.md` before editing: it lists what is approved and must not change.
+Read `CLAUDE.md` before editing. The current approved design is Flynn's `EVX-Responsive-V57.html` (Dec 18, 2026),
+which supersedes the section descriptions in CLAUDE.md: services are three carousels (Growth, Efficiency,
+Intelligence) with illustrations and "Explore services" dialogs. `src/` is that file unpacked.
 
 ## Local preview
 

@@ -6,17 +6,19 @@ function closeLinks(){nav.classList.remove('open');menu.setAttribute('aria-expan
 document.addEventListener('click',e=>{if(!menu.contains(e.target))closeLinks()})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){closeLinks();menu.focus()}})
 glass.addEventListener('focusout',e=>{if(e.relatedTarget&&!glass.contains(e.relatedTarget))closeLinks()})
-let pivot=Math.max(0,scrollY),down=false
+const firstCall=document.querySelector(".hero .cta");
 function glassState(){
- const y=Math.max(0,Math.min(scrollY,document.documentElement.scrollHeight-innerHeight))
- if(y<=12||nav.classList.contains('open')){down=false;pivot=y}
- else if(down){pivot=Math.max(y,pivot);if(pivot-y>=12){down=false;pivot=y}}
- else{pivot=Math.min(y,pivot);if(y>72&&y-pivot>=28){down=true;pivot=y}}
- glass.classList.toggle('floating',y>12)
- glass.classList.toggle('tucked',down)
+ const y=Math.max(0,scrollY);
+ glass.classList.toggle("floating",y>12);
+ const show=firstCall.getBoundingClientRect().bottom<=(innerWidth<=720?62:70);
+ document.documentElement.classList.toggle("heroCta",!show);
+ glass.querySelector(".bookSlot").inert=!show;
 }
-glass.addEventListener('focusin',()=>{down=false;pivot=scrollY;glass.classList.remove('tucked')})
-window.addEventListener('scroll',glassState,{passive:true});glassState()
+let frameGlass=0;
+function updateGlass(){if(!frameGlass) frameGlass=requestAnimationFrame(()=>{frameGlass=0;glassState()})}
+for(const name of ["scroll","resize","pageshow"]) window.addEventListener(name,updateGlass,{passive:true});
+glassState();
+
 const canvas=document.querySelector('canvas'),c=canvas.getContext('2d'),reduce=matchMedia('(prefers-reduced-motion:reduce)');
 c.scale(2,2);
 const duration=3000,overlay=document.querySelector('#snapshot');
@@ -34,6 +36,26 @@ function draw(now){
  const orbit=reduce.matches?0:(elapsed-duration)/1000;
  const fade=x=>Math.max(0,Math.min(1,x));
 c.clearRect(0,0,700,610);
+if(matchMedia('(max-width:720px)').matches){
+ c.save();c.scale(1,610/210);
+ const time=reduce.matches?0:elapsed/1000;
+ for(let j=0;j<9;j++)for(let k=0;k<78;k++){
+  const u=((k+time*2.5+j*.43)%78)/78,x=u*700;
+  const y=105+Math.sin(u*7+time*.6+j*.17)*30+(j-4)*(8+4*Math.cos(u*13+time*.5));
+  const d=Math.abs(x-505),v=(1+Math.cos(k*132+j*37))*.5;
+  const size=2+5*v;
+  c.globalAlpha=(.17+.58*v)*fade((d-83)/65)*fade(u*6)*fade((1-u)*6);
+  c.fillStyle=j<5?'#00bfdf':'#00dfe8';c.fillRect(x,y,size,size)
+ }
+ for(let j=0;j<19;j++)for(let i=0;i<19;i++){
+  const q=j<4&&i<13||i<4&&j<13,z=i>=15&&j>=6||j>=15&&i>=6,m=Math.abs(i-9)<4&&Math.abs(j-9)<4;
+  if(!q&&!z&&!m)continue;
+  let a=Math.pow(1-fade(t*.36-i*.015),3);
+  c.globalAlpha=1-a;c.fillStyle=m?'#75e5f7':q?'#00bfdf':'#00dfe8';
+  c.fillRect(505+(i-9)*7-3-a*(100+j*6),102+(j-9)*7+a*42*Math.sin(i+j),6.55,6.55)
+ }
+ c.restore();return
+}
 const a=Math.pow(1-Math.min(1,t/5.4),3);
 for(let j=0;j<37;j++)for(let i=0;i<37;i++){
 const u=i-18,v=j-18,r=Math.hypot(u,v),phi=Math.atan2(v,u),s=Math.sin(i*312.2+j*146.7)*9876,n=s-Math.floor(s);
@@ -62,6 +84,3 @@ document.addEventListener('visibilitychange',syncHero);
 reduce.addEventListener('change',syncHero);
 syncHero();
 
-// Mobile: hide the header snapshot button while the hero's own snapshot button is on screen.
-const heroCta=document.querySelector('.hero .cta')
-if(heroCta&&'IntersectionObserver' in window)new IntersectionObserver(([e])=>document.documentElement.classList.toggle('heroCta',e.isIntersecting),{rootMargin:'-60px 0px 0px 0px'}).observe(heroCta)
